@@ -4,8 +4,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
-  actions: write
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -57,10 +56,16 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: HUSSEIN-AI-TIKTOK-ULTRA-debug-apk
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Publish APK as GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APK_PATH: app/android/app/build/outputs/apk/debug/app-debug.apk
+        run: |
+          set -euo pipefail
+          test -s "$APK_PATH"
+          TAG="android-debug-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK_PATH#HUSSEIN-AI-TIKTOK-ULTRA-debug.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "HUSSEIN AI TikTok ULTRA Android build ${GITHUB_RUN_NUMBER}" \
+            --notes "Automated debug APK build from commit ${GITHUB_SHA}." \
+            --prerelease
