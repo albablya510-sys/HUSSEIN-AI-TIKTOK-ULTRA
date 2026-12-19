@@ -1,0 +1,68 @@
+name: Build Android APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Locate and extract source archive
+        run: |
+          set -euo pipefail
+          ZIP="$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          test -n "$ZIP" || { echo "No project ZIP found in repository root"; exit 1; }
+          mkdir app
+          unzip -q "$ZIP" -d app
+          test -f app/package.json || { echo "package.json not found at archive root"; find app -maxdepth 3 -type f | head -100; exit 1; }
+          test -f app/index.html || { echo "index.html missing"; exit 1; }
+      - name: Install web and Capacitor dependencies
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --save --no-audit --no-fund
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.husseinai.tiktokultra",
+            "appName": "HUSSEIN AI TikTok ULTRA",
+            "webDir": "dist",
+            "bundledWebRuntime": false
+          }
+          EOF
+      - name: Build web app
+        working-directory: app
+        run: npm run build
+      - name: Create Android project
+        working-directory: app
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUSSEIN-AI-TIKTOK-ULTRA-debug-apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
