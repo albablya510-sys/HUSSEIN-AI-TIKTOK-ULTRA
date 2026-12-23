@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.7.1-android-fixed.zip"
+          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-android-fixed.zip"
           if [[ ! -f "$ZIP" ]]; then
             echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.7.1 source ZIP and rerun."
             exit 1
