@@ -57,6 +57,7 @@ jobs:
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}
         run: |
           npx cap add android
+          npx --yes @capacitor/assets generate --android
           npx cap sync android
       - name: Build debug APK
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}/android
