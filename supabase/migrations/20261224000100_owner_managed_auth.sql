@@ -21,6 +21,14 @@ end; $$;
 drop trigger if exists on_auth_user_created_profile on auth.users;
 create trigger on_auth_user_created_profile after insert on auth.users
 for each row execute function public.handle_new_auth_user();
+
+-- Backfill the already-verified primary owner account created before this migration.
+insert into public.user_profiles(user_id,role,phone,display_name)
+select id,'owner',nullif(phone,''),coalesce(raw_user_meta_data->>'display_name','')
+from auth.users
+where lower(coalesce(email,''))='albablya510@gmail.com' and email_confirmed_at is not null
+on conflict(user_id) do update set role='owner',updated_at=now();
+
 alter table public.user_profiles enable row level security;
 revoke all on public.user_profiles from anon,authenticated;
 grant select on public.user_profiles to authenticated;
