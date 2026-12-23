@@ -20,14 +20,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Locate and extract v1.6.7 source archive
+      - name: Locate and extract v1.6.8 source archive
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.6.7-source.zip"
+          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.6.8-source.zip"
           if [[ ! -f "$ZIP" ]]; then
-            echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.6.7 source ZIP and rerun."
+            echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.6.8 source ZIP and rerun."
             exit 1
           fi
           mkdir -p extracted
@@ -66,7 +66,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-AI-TIKTOK-ULTRA-v1.6.7-debug-apk
+          name: HUSSEIN-AI-TIKTOK-ULTRA-v1.6.8-debug-apk
           path: ${{ steps.source.outputs.app_dir }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -77,9 +77,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s "$APK_PATH"
-          TAG="v1.6.7-android-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" "$APK_PATH#HUSSEIN-AI-TIKTOK-ULTRA-v1.6.7-debug.apk" \
+          TAG="v1.6.8-android-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK_PATH#HUSSEIN-AI-TIKTOK-ULTRA-v1.6.8-debug.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "HUSSEIN AI TikTok ULTRA v1.6.7 Android build ${GITHUB_RUN_NUMBER}" \
+            --title "HUSSEIN AI TikTok ULTRA v1.6.8 Android build ${GITHUB_RUN_NUMBER}" \
             --notes "Automated debug APK build from commit ${GITHUB_SHA}." \
             --prerelease
