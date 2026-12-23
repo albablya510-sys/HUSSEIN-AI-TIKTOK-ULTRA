@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
  if (action==="list") {
    const {data,error}=await admin.from("user_profiles").select("user_id,phone,display_name,role,is_active,created_at").order("created_at",{ascending:false});
    if (error) return reply({error:error.message},500);
-   return reply({users:data||[]});
+   return reply({users:(data||[]).map(row=>({id:row.user_id,phone:row.phone,display_name:row.display_name,role:row.role,is_active:row.is_active,created_at:row.created_at}))});
  }
  if (action!=="set_active") return reply({error:"Unsupported action"},400);
  const userId=String(body.user_id||""), active=body.is_active;
