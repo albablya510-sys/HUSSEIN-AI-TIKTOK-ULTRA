@@ -12,7 +12,7 @@ returns trigger language plpgsql security definer set search_path = ''
 as $$
 declare assigned_role text := 'user';
 begin
- if lower(coalesce(new.email,'')) = 'albablya510@gmail.com' then assigned_role := 'owner'; end if;
+ if lower(coalesce(new.email,'')) = 'albablya510@gmail.com' and new.email_confirmed_at is not null then assigned_role := 'owner'; end if;
  insert into public.user_profiles(user_id,role,phone,display_name)
  values(new.id,assigned_role,nullif(new.phone,''),coalesce(new.raw_user_meta_data->>'display_name',''))
  on conflict(user_id) do nothing;
