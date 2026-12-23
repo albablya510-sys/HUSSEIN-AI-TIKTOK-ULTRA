@@ -20,12 +20,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Locate and extract v1.6.8 source archive
+      - name: Locate and extract v1.6.8 Android-ready archive
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.6.8-source.zip"
+          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.6.8-android-ready.zip"
           if [[ ! -f "$ZIP" ]]; then
             echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.6.8 source ZIP and rerun."
             exit 1
