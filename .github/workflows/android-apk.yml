@@ -50,15 +50,28 @@ jobs:
             "webDir": "dist"
           }
           EOF
+      - name: Configure Supabase for production build
+        working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}
+        run: |
+          set -euo pipefail
+          test -s .env.example
+          cp .env.example .env.production
+          grep -q '^VITE_SUPABASE_URL=https://' .env.production
+          grep -q '^VITE_SUPABASE_ANON_KEY=' .env.production
       - name: Build web app
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}
         run: npm run build
       - name: Create Android project
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}
         run: |
+          set -euo pipefail
+          test -s resources/icon.png
           npx cap add android
           npx --yes @capacitor/assets generate --android
           npx cap sync android
+          echo 'Generated Android launcher icon resources:'
+          find android/app/src/main/res -maxdepth 2 -type f \( -name 'ic_launcher*' -o -name 'ic_launcher_round*' \) -print
+          test -n "$(find android/app/src/main/res -type f -name 'ic_launcher*' -print -quit)"
       - name: Build debug APK
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}/android
         run: |
