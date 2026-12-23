@@ -20,14 +20,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Locate and extract v1.7.0 Android-ready archive
+      - name: Locate and extract v1.7.1 Android-ready archive
         id: source
         shell: bash
         run: |
           set -euo pipefail
-          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-android-fixed.zip"
+          ZIP="HUSSEIN-AI-TIKTOK-ULTRA-v1.7.1-android-fixed.zip"
           if [[ ! -f "$ZIP" ]]; then
-            echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.7.0 source ZIP and rerun."
+            echo "::error::Required source archive $ZIP is not present in the repository root. Add the verified v1.7.1 source ZIP and rerun."
             exit 1
           fi
           mkdir -p extracted
@@ -74,6 +74,22 @@ jobs:
           echo 'Generated Android launcher icon resources:'
           find android/app/src/main/res -maxdepth 2 -type f \( -name 'ic_launcher*' -o -name 'ic_launcher_round*' \) -print
           test -n "$(find android/app/src/main/res -type f -name 'ic_launcher*' -print -quit)"
+          # Explicitly bind the generated launcher artwork to the Android app manifest.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          if 'android:icon="@mipmap/ic_launcher"' not in s:
+              import re
+              s, n = re.subn(r'<application\\b', '<application android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round"', s, count=1)
+              if n != 1:
+                  raise SystemExit("Could not bind launcher icon in AndroidManifest.xml")
+          else:
+              s = s.replace('<application', '<application android:roundIcon="@mipmap/ic_launcher_round"', 1) if 'android:roundIcon=' not in s else s
+          p.write_text(s)
+          print("Android launcher icon explicitly bound in manifest.")
+          PY
+          grep -n 'android:icon="@mipmap/ic_launcher"' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
         working-directory: ${{ github.workspace }}/${{ steps.source.outputs.app_dir }}/android
         run: |
@@ -82,7 +98,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-debug-apk
+          name: HUSSEIN-AI-TIKTOK-ULTRA-v1.7.1-debug-apk
           path: ${{ steps.source.outputs.app_dir }}/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
@@ -93,9 +109,9 @@ jobs:
         run: |
           set -euo pipefail
           test -s "$APK_PATH"
-          TAG="v1.7.0-android-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" "$APK_PATH#HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-debug.apk" \
+          TAG="v1.7.1-android-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" "$APK_PATH#HUSSEIN-AI-TIKTOK-ULTRA-v1.7.1-debug.apk" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "HUSSEIN AI TikTok ULTRA v1.7.0 Android build ${GITHUB_RUN_NUMBER}" \
+            --title "HUSSEIN AI TikTok ULTRA v1.7.1 Android build ${GITHUB_RUN_NUMBER}" \
             --notes "Automated debug APK build from commit ${GITHUB_SHA}." \
             --prerelease
