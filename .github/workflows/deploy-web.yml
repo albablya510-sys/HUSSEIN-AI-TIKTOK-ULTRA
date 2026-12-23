@@ -36,6 +36,8 @@ jobs:
           VITE_SUPABASE_URL: https://nfxqzhzhwwowabomzesd.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_M20Gofgene7inow4i3As1A__iX9D1HW
         run: npm run build -- --base=/HUSSEIN-AI-TIKTOK-ULTRA/
+      - name: Add TikTok verification file
+        run: cp tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt app/dist/tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
