@@ -11,7 +11,7 @@ Included:
 Deployment prerequisites:
 1. Apply supabase/migrations/20261224000100_owner_managed_auth.sql.
 2. Configure SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY as Edge Function secrets. Never expose service role key in VITE variables.
-3. Deploy supabase/functions/owner-create-user.
+3. Deploy supabase/functions/owner-create-user and supabase/functions/owner-manage-users. The second function lists accounts and enables/disables non-owner accounts; it also bans/unbans their Auth sessions.
 4. Enable phone/password authentication in Supabase; phone numbers must be E.164, e.g. +9647XXXXXXXXX.
 5. Create/sign in the primary owner account with albablya510@gmail.com so the trigger assigns the role. If it already existed before this migration, assign the owner role once through a trusted SQL/admin operation after verifying ownership.
 
