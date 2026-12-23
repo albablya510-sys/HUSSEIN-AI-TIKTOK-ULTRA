@@ -4,7 +4,7 @@ Deno.serve(async (req) => {
  if (req.method === "OPTIONS") return new Response("ok",{headers:corsHeaders});
  if (req.method !== "POST") return reply({error:"Method not allowed"},405);
  const authHeader=req.headers.get("Authorization")||"";
- const token=authHeader.replace(/^Bearer\\s+/i,"");
+ const token=authHeader.replace(/^Bearer\s+/i,"");
  if (!token || token===authHeader) return reply({error:"Unauthorized"},401);
  const url=Deno.env.get("SUPABASE_URL");
  const anonKey=Deno.env.get("SUPABASE_ANON_KEY");
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
  if (profile?.role!=="owner" || profile?.is_active!==true || (authData.user.email||"").toLowerCase()!=="albablya510@gmail.com") return reply({error:"Owner permission required"},403);
  let body; try {body=await req.json();} catch {return reply({error:"Invalid JSON"},400);}
  const phone=String(body.phone||"").trim(), password=String(body.password||""), displayName=String(body.display_name||"").trim().slice(0,100);
- if (!/^\\+[1-9]\\d{7,14}$/.test(phone)) return reply({error:"Phone must use international E.164 format, e.g. +9647XXXXXXXXX"},400);
+ if (!/^\+[1-9]\d{7,14}$/.test(phone)) return reply({error:"Phone must use international E.164 format, e.g. +9647XXXXXXXXX"},400);
  if (password.length<10) return reply({error:"Password must be at least 10 characters"},400);
  const {data,error}=await admin.auth.admin.createUser({phone,password,phone_confirm:true,user_metadata:{display_name:displayName}});
  if (error) return reply({error:error.message},400);
