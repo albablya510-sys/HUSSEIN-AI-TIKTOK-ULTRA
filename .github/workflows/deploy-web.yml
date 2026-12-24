@@ -3,7 +3,7 @@ on:
   push:
     branches: ["main"]
     paths:
-      - "HUSSEIN-AI-TIKTOK-ULTRA-v1.4.0.zip"
+      - "HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-android-fixed.zip"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 permissions:
@@ -26,18 +26,20 @@ jobs:
       - name: Extract application
         run: |
           mkdir app
-          unzip -q HUSSEIN-AI-TIKTOK-ULTRA-v1.4.0.zip -d app
+          unzip -q HUSSEIN-AI-TIKTOK-ULTRA-v1.7.0-android-fixed.zip -d app
+          test -f app/tiktok_android_v168/package.json
+          test -f app/tiktok_android_v168/src/main.js
       - name: Install dependencies
-        working-directory: app
+        working-directory: app/tiktok_android_v168
         run: npm install --no-audit --no-fund
       - name: Build web app
-        working-directory: app
+        working-directory: app/tiktok_android_v168
         env:
           VITE_SUPABASE_URL: https://nfxqzhzhwwowabomzesd.supabase.co
           VITE_SUPABASE_ANON_KEY: sb_publishable_M20Gofgene7inow4i3As1A__iX9D1HW
         run: npm run build -- --base=/HUSSEIN-AI-TIKTOK-ULTRA/
       - name: Add TikTok verification file
-        run: cp tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt app/dist/tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt
+        run: cp tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt app/tiktok_android_v168/dist/tiktokHcVsFsCNEsap7MddNDl7GfiEkHYXRVzM.txt
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -45,7 +47,7 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: app/dist
+          path: app/tiktok_android_v168/dist
   deploy:
     environment:
       name: github-pages
